@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mono/Marnaz Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/2.44.0/iconfont/tabler-icons.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg-primary: #ffffff; --bg-secondary: #f6f5f3; --bg-tertiary: #ecebe7;
+    --text-primary: #131210; --text-secondary: #5e5e5a; --text-muted: #8a8a85;
+    --border: rgba(0,0,0,0.10); --border-md: rgba(0,0,0,0.18);
+    --pink: #D4537E; --pink-bg: #FBEAF0; --pink-text: #993556;
+    --amber: #854F0B; --amber-bg: #FAEEDA; --amber-strong: #D97706;
+    --red: #A32D2D; --red-bg: #FCEBEB; --red-strong: #DC2626;
+    --green: #15803D; --green-bg: #DCFCE7;
+    --blue: #1D4ED8;
+    --radius-md: 10px; --radius-lg: 14px;
+    --font: 'Inter', system-ui, sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  html, body { height: 100%; }
+  body { font-family: var(--font); background: var(--bg-tertiary); color: var(--text-primary); display: flex; overflow: hidden; font-size: 14px; }
+
+  /* SIDEBAR */
+  .sidebar { width: 220px; flex-shrink: 0; background: var(--bg-primary); border-right: 1px solid var(--border); display: flex; flex-direction: column; height: 100vh; overflow-y: auto; transition: transform 0.25s; z-index: 100; }
+  .sidebar-logo { display: flex; align-items: center; gap: 11px; padding: 18px 16px; border-bottom: 1px solid var(--border); }
+  .logo-circle { width: 36px; height: 36px; border-radius: 50%; background: var(--pink); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .logo-name { font-size: 15px; font-weight: 700; }
+  .sidebar-nav { padding: 14px 0; flex: 1; }
+  .nav-section { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase; padding: 16px 16px 6px; }
+  .nav-item { display: flex; align-items: center; gap: 11px; padding: 11px 16px; font-size: 14px; font-weight: 500; color: var(--text-secondary); cursor: pointer; }
+  .nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+  .nav-item.active { background: var(--pink-bg); color: var(--pink-text); font-weight: 600; }
+  .nav-item i { font-size: 18px; }
+  .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 99; }
+
+  /* MAIN */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-width: 0; }
+  .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; background: var(--bg-primary); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .hamburger { display: none; width: 36px; height: 36px; border-radius: 8px; align-items: center; justify-content: center; cursor: pointer; background: var(--bg-secondary); border: none; }
+  .hamburger i { font-size: 20px; color: var(--text-primary); }
+  .topbar-title { font-size: 19px; font-weight: 700; letter-spacing: -0.01em; }
+  .topbar-date { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+  .page { display: none; overflow-y: auto; padding: 22px; flex-direction: column; gap: 20px; }
+  .page.active { display: flex; flex: 1; }
+
+  /* DASHBOARD LAYOUT */
+  .dashboard-layout { display: flex; gap: 18px; flex: 1; min-height: 0; }
+  .dash-main { flex: 0 0 65%; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; padding-right: 8px; }
+  .dash-right { flex: 0 0 35%; display: flex; flex-direction: column; gap: 18px; overflow-y: auto; }
+  .dash-main::-webkit-scrollbar, .dash-right::-webkit-scrollbar { width: 5px; }
+  .dash-main::-webkit-scrollbar-thumb, .dash-right::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 6px; }
+
+  .panel { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 22px; box-shadow: var(--shadow-sm); }
+  .panel-title { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  .panel-title i { font-size: 15px; color: var(--text-secondary); }
+  .section-sub { font-size: 13px; color: var(--text-secondary); font-weight: 500; margin: -10px 0 14px; }
+
+  .hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .hero-stat { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 16px 18px; }
+  .hero-stat-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 8px; display: flex; align-items: center; gap: 6px; }
+  .hero-stat-val { font-size: 36px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .hero-stat-unit { font-size: 16px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+
+  .breakdown-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+  .bd-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 14px 16px; }
+  .bd-factory { font-size: 14px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .bd-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .bd-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .bd-row:last-child { border-bottom: none; }
+  .bd-sup { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+  .bd-vals { display: flex; gap: 10px; align-items: center; }
+  .bd-trucks { font-size: 14px; font-weight: 700; }
+  .bd-mt { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+  .breakdown-label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 18px 0 0; }
+
+  .factory-block { padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .factory-block:last-of-type { border-bottom: none; padding-bottom: 8px; }
+  .factory-block:first-of-type { padding-top: 4px; }
+  .factory-name { font-size: 15px; font-weight: 700; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+  .do-row { margin-bottom: 10px; }
+  .do-row:last-child { margin-bottom: 0; }
+  .do-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+  .do-id { font-size: 12px; color: var(--text-secondary); font-family: var(--mono); font-weight: 500; }
+  .do-tons { font-size: 12px; color: var(--text-secondary); font-weight: 500; opacity: 0.6; }
+  .do-pct { font-size: 13px; font-weight: 700; }
+  .track { height: 10px; border-radius: 20px; background: var(--bg-tertiary); overflow: hidden; }
+  .track.thin { height: 9px; }
+  .fill { height: 100%; border-radius: 20px; }
+
+  .overall-card { background: linear-gradient(135deg, #FFF7ED 0%, #FFEDD5 100%); border: 1px solid #FDBA74; border-radius: var(--radius-md); padding: 18px 20px; margin-top: 16px; }
+  .overall-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .overall-label { font-size: 13px; font-weight: 700; color: #7C2D12; text-transform: uppercase; letter-spacing: 0.05em; }
+  .overall-mt { font-size: 13px; color: #9A3412; margin-top: 4px; font-weight: 500; }
+  .overall-pct { font-size: 32px; font-weight: 800; color: #C2410C; letter-spacing: -0.02em; }
+  .overall-track { height: 12px; border-radius: 20px; background: rgba(255,255,255,0.5); overflow: hidden; }
+
+  .yard-summary-grid { display: flex; flex-direction: column; gap: 10px; }
+  .yard-line { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 14px 16px; }
+  .yard-line-top { display: flex; justify-content: space-between; align-items: center; }
+  .yard-line-name { font-size: 13px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 7px; }
+  .yard-line-val { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .yard-line-unit { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+
+  /* YARD STOCK CARD (v2) */
+  .stock-list { display: flex; flex-direction: column; gap: 12px; }
+  .stock-row { display: flex; align-items: center; justify-content: space-between; background: #F4F4F5; border-radius: 14px; padding: 16px 18px; }
+  .stock-left { display: flex; align-items: center; gap: 10px; }
+  .stock-dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+  .stock-name { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+  .stock-value { display: flex; align-items: baseline; gap: 4px; }
+  .stock-value .num { font-size: 24px; font-weight: 800; color: var(--text-primary); letter-spacing: -0.01em; }
+  .stock-value .unit { font-size: 14px; font-weight: 600; color: #B9BEC6; }
+  .ng-group { display: flex; flex-direction: column; gap: 8px; background: #F4F4F5; border-radius: 14px; padding: 14px 18px; }
+  .ng-group-label { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 2px; }
+  .ng-sub-row { display: flex; align-items: center; justify-content: space-between; padding-left: 21px; }
+  .ng-sub-row .product-name { font-size: 12.5px; font-weight: 600; color: var(--text-secondary); }
+  .ng-sub-row .num { font-size: 17px; font-weight: 800; color: var(--text-primary); }
+  .ng-sub-row .unit { font-size: 12px; font-weight: 600; color: #B9BEC6; margin-left: 3px; }
+  .ng-divider { height: 1px; background: #E4E4E7; margin-left: 21px; }
+
+  /* Product totals card (3 products) */
+  .product-totals { background: linear-gradient(135deg, #1F2937, #111827); color: #fff; border-radius: var(--radius-md); padding: 16px 18px; margin-top: 6px; }
+  .pt-title { font-size: 11px; color: #9CA3AF; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; margin: 0 0 12px; }
+  .pt-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .pt-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .pt-name { font-size: 13px; color: #D1D5DB; font-weight: 500; display: flex; align-items: center; gap: 7px; }
+  .pt-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .pt-val { font-size: 18px; font-weight: 700; }
+  .pt-unit { font-size: 11px; color: #9CA3AF; margin-left: 3px; font-weight: 500; }
+
+  .right-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .right-stat { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 12px 14px; }
+  .right-stat-label { font-size: 11px; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin: 0 0 4px; }
+  .right-stat-val { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; }
+  .right-stat-val.amber { color: var(--amber-strong); }
+
+  .scroll-list { overflow-y: auto; max-height: 360px; padding-right: 4px; }
+  .scroll-list::-webkit-scrollbar { width: 4px; }
+  .scroll-list::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 6px; }
+  .sup-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); gap: 10px; }
+  .sup-row:last-child { border-bottom: none; }
+  .sup-info { min-width: 0; flex: 1; }
+  .sup-name { font-size: 14px; font-weight: 600; margin: 0; }
+  .sup-detail { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; font-weight: 500; }
+  .pill { font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 20px; white-space: nowrap; display: inline-block; }
+  .pill-red { background: var(--red-bg); color: var(--red); }
+  .pill-amber { background: var(--amber-bg); color: var(--amber); }
+  .pill-zero { background: var(--bg-tertiary); color: var(--text-muted); }
+  .scroll-hint { font-size: 11px; color: var(--text-muted); text-align: center; padding-top: 8px; font-weight: 500; }
+
+  /* BUTTONS */
+  .btn { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 600; padding: 9px 16px; border-radius: var(--radius-md); cursor: pointer; border: none; }
+  .btn-pink { background: var(--pink); color: #fff; }
+  .btn-outline { background: var(--bg-primary); color: var(--text-secondary); border: 1px solid var(--border-md); }
+  .btn i { font-size: 16px; }
+
+  /* TABS */
+  .tab-bar { display: flex; border-bottom: 1px solid var(--border); background: var(--bg-primary); padding: 0 22px; flex-shrink: 0; }
+  .tab { font-size: 14px; font-weight: 600; padding: 14px 18px; color: var(--text-secondary); cursor: pointer; border-bottom: 2.5px solid transparent; white-space: nowrap; }
+  .tab.active { color: var(--pink-text); border-bottom-color: var(--pink); }
+  .mobile-tab-select { display: none; width: 100%; font-size: 14px; padding: 11px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-md); background: var(--bg-primary); color: var(--text-primary); font-weight: 600; font-family: inherit; margin-bottom: 14px; }
+
+  /* TOOLBAR */
+  .toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+  .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .search-box { display: flex; align-items: center; gap: 8px; background: var(--bg-primary); border: 1px solid var(--border-md); border-radius: var(--radius-md); padding: 9px 14px; font-size: 13px; color: var(--text-secondary); min-width: 220px; }
+  .filter-select { font-size: 13px; padding: 9px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-md); background: var(--bg-primary); color: var(--text-secondary); font-family: inherit; }
+  .view-toggle { display: flex; background: var(--bg-secondary); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); padding: 3px; }
+  .view-btn { font-size: 13px; padding: 7px 14px; color: var(--text-secondary); cursor: pointer; border-radius: 7px; font-weight: 500; }
+  .view-btn.active { background: var(--bg-primary); color: var(--text-primary); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+  /* STAT STRIP */
+  .stat-strip { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+  .stat-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+  .stat-card-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 8px; }
+  .stat-card-val { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .stat-card-val.red { color: var(--red-strong); }
+  .stat-card-val.amber { color: var(--amber-strong); }
+  .stat-card-val.small { font-size: 20px; }
+
+  /* TABLES */
+  .table-wrap { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 14px; box-shadow: var(--shadow-sm); }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+  thead tr { background: var(--bg-secondary); }
+  th { text-align: left; padding: 13px 16px; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+  th.right { text-align: right; }
+  td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 14px; }
+  td.right { text-align: right; font-variant-numeric: tabular-nums; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--bg-secondary); }
+  .group-row td, .group-row:hover td { background: var(--bg-tertiary) !important; font-size: 12px; font-weight: 700; color: var(--text-secondary); padding: 10px 16px; text-transform: uppercase; letter-spacing: 0.06em; }
+  .total-row td, .total-row:hover td { background: var(--bg-secondary) !important; font-size: 14px; font-weight: 700; }
+  .btn-icon { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border-md); background: var(--bg-primary); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .btn-icon i { font-size: 15px; color: var(--text-secondary); }
+  .hidden { display: none !important; }
+  .factory-dot-sm { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; }
+  .pct { font-size: 13px; font-weight: 700; min-width: 36px; text-align: right; }
+
+  /* MOBILE CARDS (alternative to tables) */
+  .mobile-cards { display: none; }
+  .mcard { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+  .mcard-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .mcard-title { font-size: 14px; font-weight: 700; }
+  .mcard-id { font-size: 12px; color: var(--text-secondary); font-family: var(--mono); }
+  .mcard-row { display: flex; justify-content: space-between; padding: 5px 0; font-size: 13px; }
+  .mcard-row-label { color: var(--text-secondary); font-weight: 500; }
+  .mcard-row-val { font-weight: 600; }
+
+  /* YARD */
+  .yard-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+  .yard-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 20px; box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+  .yard-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; }
+  .yard-card.nc::before { background: #378ADD; }
+  .yard-card.ss::before { background: #1D9E75; }
+  .yard-card.ng::before { background: #D85A30; }
+  .yc-name { font-size: 16px; font-weight: 700; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+  .yc-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .yc-goods { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin: 0 0 14px; }
+  .yc-val { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .yc-unit { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+
+  .yard-tabs { display: inline-flex; background: var(--bg-secondary); border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border); padding: 3px; gap: 3px; margin-bottom: 16px; }
+  .yard-tab { padding: 8px 18px; font-size: 14px; font-weight: 500; color: var(--text-secondary); cursor: pointer; border-radius: 7px; }
+  .yard-tab.active { background: var(--bg-primary); color: var(--text-primary); font-weight: 600; box-shadow: var(--shadow-sm); }
+
+  .yard-detail-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px 24px; margin-bottom: 16px; display: flex; gap: 28px; align-items: stretch; box-shadow: var(--shadow-sm); }
+  .yd-total { min-width: 140px; }
+  .yd-total-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 6px; }
+  .yd-total-val { font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .yd-total-unit { font-size: 16px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+  .yd-vdivider { width: 1px; background: var(--border); }
+  .yd-factories { flex: 1; }
+  .yd-factories-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 10px; }
+  .yd-factory-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .yd-factory-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .yd-factory-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .yd-factory-dot { width: 9px; height: 9px; border-radius: 50%; }
+  .yd-factory-amt { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .yd-factory-unit-sm { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+
+  /* NAVY GATE FTP/APC */
+  .ng-section { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-sm); margin-bottom: 16px; }
+  .ng-prod-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+  .ng-prod-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .ng-prod-name { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .ng-prod-sub { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+  .ng-cards { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 18px; }
+  .ng-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 16px 18px; }
+  .ng-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 10px; display: flex; align-items: center; gap: 6px; }
+  .ng-val { font-size: 30px; font-weight: 700; margin: 0 0 8px; line-height: 1; letter-spacing: -0.02em; }
+  .ng-unit { font-size: 14px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+  .ng-mill-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--border); }
+  .ng-mill-row:last-child { border-bottom: none; }
+  .ng-mill-name { font-size: 13px; font-weight: 600; color: var(--text-secondary); display: flex; align-items: center; gap: 7px; }
+  .ng-mill-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .ng-mill-vals { display: flex; gap: 12px; align-items: baseline; }
+  .ng-mill-bags { font-size: 14px; font-weight: 700; }
+  .ng-mill-ton { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+  .ng-avg { font-size: 12px; color: var(--text-secondary); margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-weight: 500; }
+  .ng-today-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .ng-today-row:last-child { border-bottom: none; }
+  .ng-today-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+  .ng-today-val { font-size: 13px; font-weight: 700; }
+  .ng-ground { font-size: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-weight: 600; }
+  .ng-ground.ok { color: var(--green); }
+  .ng-log-title { font-size: 13px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 10px; }
+
+  /* RESPONSIVE BREAKPOINTS */
+
+  /* TABLET — 768px to 1023px */
+  @media (max-width: 1023px) {
+    .dashboard-layout { flex-direction: column; gap: 16px; }
+    .dash-main, .dash-right { flex: 1 1 auto; overflow-y: visible; padding-right: 0; }
+    .stat-strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .yard-cards { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .ng-cards { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .breakdown-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  }
+
+  /* MOBILE — under 768px */
+  @media (max-width: 767px) {
+    .sidebar { position: fixed; left: 0; top: 0; transform: translateX(-100%); height: 100vh; }
+    .sidebar.open { transform: translateX(0); box-shadow: 0 0 30px rgba(0,0,0,0.2); }
+    .sidebar-overlay.open { display: block; }
+    .hamburger { display: inline-flex; }
+    .topbar { padding: 14px 16px; }
+    .topbar-title { font-size: 16px; }
+    .topbar-date { display: none; }
+    .page { padding: 14px; gap: 14px; }
+    .panel { padding: 16px; }
+    .hero-stats { gap: 10px; }
+    .hero-stat-val { font-size: 28px; }
+    .breakdown-grid { grid-template-columns: 1fr; gap: 8px; }
+    .stat-strip { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+    .stat-card { padding: 12px 14px; }
+    .stat-card-val { font-size: 22px; }
+    .stat-card-val.small { font-size: 16px; }
+    .yard-cards { grid-template-columns: 1fr; gap: 10px; }
+    .yc-val { font-size: 26px; }
+    .yard-tabs { width: 100%; }
+    .yard-tab { flex: 1; padding: 8px 8px; font-size: 12px; text-align: center; }
+    .yard-detail-card { flex-direction: column; gap: 14px; padding: 16px; }
+    .yd-vdivider { width: 100%; height: 1px; }
+    .yd-total-val { font-size: 30px; }
+    .ng-cards { grid-template-columns: 1fr; }
+    .ng-section { padding: 16px; }
+    .ng-val { font-size: 26px; }
+    .tab-bar { display: none; }
+    .mobile-tab-select { display: block; }
+    .toolbar { gap: 8px; }
+    .toolbar-left { width: 100%; }
+    .search-box { min-width: 0; flex: 1; width: 100%; }
+    .filter-select { flex: 1; }
+    .table-wrap { display: none; }
+    .mobile-cards { display: block; }
+    .right-stat-row { grid-template-columns: 1fr 1fr; }
+    .pt-val { font-size: 16px; }
+    .yard-line-val { font-size: 20px; }
+    .stock-value .num { font-size: 20px; }
+    .overall-pct { font-size: 26px; }
+  }
+
+  .placeholder { display: flex; align-items: center; justify-content: center; flex: 1; color: var(--text-secondary); font-size: 16px; font-weight: 500; flex-direction: column; gap: 12px; }
+  .placeholder i { font-size: 48px; }
+
+  /* HERO TOTAL CARD (yard management) */
+  .hero-total { display: flex; flex-direction: column; gap: 16px; padding: 22px 28px; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow-sm); position: relative; overflow: hidden; }
+  .hero-total::before { content: ''; position: absolute; top: 0; left: 0; bottom: 0; width: 6px; }
+  .hero-total.nc { background: linear-gradient(135deg, #EFF6FF, #DBEAFE); }
+  .hero-total.nc::before { background: #378ADD; }
+  .hero-total.ss { background: linear-gradient(135deg, #ECFDF5, #D1FAE5); }
+  .hero-total.ss::before { background: #1D9E75; }
+  .hero-total.ng { background: linear-gradient(135deg, #FFF7ED, #FFEDD5); }
+  .hero-total.ng::before { background: #D85A30; }
+  .hero-totals-row { display: flex; gap: 40px; align-items: baseline; flex-wrap: wrap; }
+  .hero-totals-row .item { display: flex; flex-direction: column; gap: 4px; }
+  .hero-item-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+  .hero-item-val { font-size: 44px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .hero-item-unit { font-size: 16px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+  .hero-inner { padding-left: 14px; }
+  .hero-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px; }
+  .hero-yard-name { font-size: 26px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 6px; }
+  .hero-goods { font-size: 13px; font-weight: 500; color: var(--text-secondary); margin: 0 0 18px; }
+  .hero-total-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 6px; }
+  .hero-total-val { font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--text-primary); }
+  .hero-total-unit { font-size: 18px; font-weight: 500; color: var(--text-secondary); margin-left: 4px; }
+
+  /* YM section headers */
+  .ym-section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .ym-section-title { font-size: 15px; font-weight: 700; }
+  .ym-section-sub { font-size: 12px; color: var(--text-secondary); font-weight: 500; margin-top: 2px; }
+
+  /* Factory summary */
+  .ym-summary-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .ym-summary-scroll { max-height: 280px; overflow-y: auto; }
+  .ym-summary-scroll::-webkit-scrollbar { width: 4px; }
+  .ym-summary-scroll::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 6px; }
+  .ym-summary-table { width: 100%; border-collapse: collapse; }
+  .ym-summary-table thead tr { background: var(--bg-secondary); position: sticky; top: 0; z-index: 1; }
+  .ym-summary-table th { text-align: left; padding: 12px 18px; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+  .ym-summary-table th.right { text-align: right; }
+  .ym-summary-table td { padding: 13px 18px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .ym-summary-table tbody tr:last-child td { border-bottom: none; }
+  .ym-summary-table tbody tr:hover { background: var(--bg-secondary); }
+  .ym-factory-cell { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .ym-factory-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+  .ym-stock-cell { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ym-stock-unit { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-left: 3px; }
+
+  /* Date cards */
+  .ym-date-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 22px; box-shadow: var(--shadow-sm); display: flex; justify-content: space-between; align-items: center; gap: 16px; cursor: pointer; }
+  .ym-date-card:hover { box-shadow: var(--shadow-md); }
+  .ym-dc-date { font-size: 16px; font-weight: 700; }
+  .ym-dc-meta { font-size: 12px; font-weight: 500; color: var(--text-secondary); margin-top: 4px; }
+  .ym-dc-right { display: flex; align-items: center; gap: 18px; }
+  .ym-dc-val { font-size: 22px; font-weight: 700; }
+  .ym-dc-arrow { width: 32px; height: 32px; border-radius: 8px; background: var(--bg-secondary); display: flex; align-items: center; justify-content: center; color: var(--text-secondary); }
+
+  /* Ledger */
+  .ym-ledger-card { background: var(--bg-primary); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+  .ym-ledger-scroll { overflow-x: auto; }
+  .ym-ledger-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .ym-ledger-table thead tr { background: var(--bg-secondary); }
+  .ym-ledger-table th { text-align: left; padding: 12px 16px; font-size: 11px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--border); }
+  .ym-ledger-table th.right { text-align: right; }
+  .ym-ledger-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .ym-ledger-table tbody tr:last-child td { border-bottom: none; }
+  .ym-ledger-table tbody tr:hover { background: var(--bg-secondary); }
+  .ym-ledger-table td.right { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .ym-mono { font-family: var(--mono); font-size: 12px; }
+
+  /* Pagination */
+  .ym-pagination { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; background: var(--bg-primary); border-top: 1px solid var(--border); }
+  .ym-pg-info { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+  .ym-pg-buttons { display: flex; gap: 6px; }
+  .ym-pg-btn { min-width: 38px; height: 36px; padding: 0 14px; border-radius: 20px; border: none; background: var(--pink); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .ym-pg-btn.active { background: var(--pink-text); }
+  .ym-pg-btn.disabled { background: var(--text-muted); cursor: not-allowed; opacity: 0.6; }
+
+  @media (max-width: 768px) {
+    .hero-total { padding: 18px 20px; }
+    .hero-total-val { font-size: 40px; }
+    .hero-item-val { font-size: 32px; }
+    .hero-totals-row { gap: 24px; }
+    .hero-yard-name { font-size: 22px; }
+    .ym-summary-table th, .ym-summary-table td { padding: 12px 14px; }
+    .ym-ledger-table { font-size: 12px; }
+    .ym-ledger-table th, .ym-ledger-table td { padding: 10px 12px; }
+    .ym-pagination { flex-direction: column; gap: 12px; padding: 14px; }
+  }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--bg-primary); border-radius: var(--radius-lg); width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--border); }
+  .modal-title { font-size: 17px; font-weight: 700; }
+  .modal-close { width: 32px; height: 32px; border-radius: 8px; border: none; background: var(--bg-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-close i { font-size: 18px; color: var(--text-secondary); }
+  .modal-body { padding: 22px; }
+  .form-group { margin-bottom: 16px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .form-input, .form-select { width: 100%; font-size: 14px; padding: 10px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-md); background: var(--bg-primary); font-family: inherit; }
+  .form-input:focus, .form-select:focus { outline: 2px solid var(--pink); outline-offset: -1px; }
+  .bagging-entry { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 14px; margin-bottom: 10px; position: relative; }
+  .bagging-entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .bagging-entry-num { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; }
+  .bagging-remove { background: none; border: none; cursor: pointer; color: var(--red); font-size: 18px; padding: 4px; }
+  .bagging-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .add-entry-link { display: inline-flex; align-items: center; gap: 6px; color: var(--pink-text); font-size: 13px; font-weight: 600; cursor: pointer; padding: 8px 0; }
+  .modal-footer { padding: 16px 22px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; background: var(--bg-secondary); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+  @media (max-width: 640px) {
+    .bagging-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-circle">MM</div>
+    <span class="logo-name">Mono/Marnaz</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" onclick="showPage('dashboard',this)"><i class="ti ti-layout-dashboard"></i>Dashboard</div>
+    <div class="nav-item" onclick="showPage('truck',this)"><i class="ti ti-truck-delivery"></i>Truck delivery</div>
+    <div class="nav-section">Inventory management</div>
+    <div class="nav-item" onclick="showPage('yard',this)"><i class="ti ti-building-warehouse"></i>Yard management</div>
+    <div class="nav-item" onclick="showPage('supplier',this)"><i class="ti ti-users"></i>Supplier management</div>
+    <div class="nav-item" onclick="showPage('reports',this)"><i class="ti ti-chart-bar"></i>Reports &amp; analytics</div>
+    <div class="nav-item" onclick="showPage('shipment',this)"><i class="ti ti-arrow-forward"></i>Add shipment</div>
+    <div class="nav-section">Settings</div>
+    <div class="nav-item" onclick="showPage('users',this)"><i class="ti ti-user"></i>User management</div>
+    <div class="nav-item" onclick="showPage('settings',this)"><i class="ti ti-settings"></i>Website settings</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="openSidebar()" aria-label="Open menu"><i class="ti ti-menu-2"></i></button>
+      <span class="topbar-title" id="pageTitle">Dashboard</span>
+    </div>
+    <span class="topbar-date">Tuesday, 09 Jun 2026</span>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="dashboard-layout">
+      <div class="dash-main">
+
+        <div class="panel">
+          <p class="panel-title"><i class="ti ti-clock"></i>Yesterday's update</p>
+          <p class="section-sub" style="margin:-4px 0 18px"><i class="ti ti-calendar" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>Monday, 08 Jun 2026</p>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <p class="hero-stat-label"><i class="ti ti-truck-delivery"></i>Trucks received</p>
+              <p class="hero-stat-val"><i class="ti ti-truck-delivery" style="font-size:24px;vertical-align:-2px;margin-right:6px;color:var(--text-secondary)"></i>14</p>
+            </div>
+            <div class="hero-stat">
+              <p class="hero-stat-label"><i class="ti ti-package"></i>Stock received</p>
+              <p class="hero-stat-val">87<span class="hero-stat-unit">MT</span></p>
+            </div>
+          </div>
+          <p class="breakdown-label">Breakdown by factory &amp; supplier</p>
+          <div class="breakdown-grid">
+            <div class="bd-card">
+              <p class="bd-factory"><span class="bd-dot" style="background:#378ADD"></span>BSRM</p>
+              <div class="bd-row"><span class="bd-sup">Supplier A</span><div class="bd-vals"><span class="bd-trucks"><i class="ti ti-truck-delivery" style="font-size:13px;vertical-align:-2px;margin-right:2px"></i>5</span><span class="bd-mt">31 MT</span></div></div>
+              <div class="bd-row"><span class="bd-sup">Supplier C</span><div class="bd-vals"><span class="bd-trucks"><i class="ti ti-truck-delivery" style="font-size:13px;vertical-align:-2px;margin-right:2px"></i>2</span><span class="bd-mt">12 MT</span></div></div>
+            </div>
+            <div class="bd-card">
+              <p class="bd-factory"><span class="bd-dot" style="background:#1D9E75"></span>AKS</p>
+              <div class="bd-row"><span class="bd-sup">Supplier A</span><div class="bd-vals"><span class="bd-trucks"><i class="ti ti-truck-delivery" style="font-size:13px;vertical-align:-2px;margin-right:2px"></i>3</span><span class="bd-mt">19 MT</span></div></div>
+              <div class="bd-row"><span class="bd-sup">Supplier B</span><div class="bd-vals"><span class="bd-trucks"><i class="ti ti-truck-delivery" style="font-size:13px;vertical-align:-2px;margin-right:2px"></i>2</span><span class="bd-mt">12 MT</span></div></div>
+            </div>
+            <div class="bd-card">
+              <p class="bd-factory"><span class="bd-dot" style="background:#D85A30"></span>KSRM</p>
+              <div class="bd-row"><span class="bd-sup">Supplier B</span><div class="bd-vals"><span class="bd-trucks"><i class="ti ti-truck-delivery" style="font-size:13px;vertical-align:-2px;margin-right:2px"></i>2</span><span class="bd-mt">13 MT</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="panel-title"><i class="ti ti-file-invoice"></i>D/O summary by factory</p>
+          <div class="factory-block">
+            <p class="factory-name"><span class="bd-dot" style="background:#378ADD"></span>BSRM</p>
+            <div class="do-row"><div class="do-meta"><span class="do-id">D/O-BS-23-001</span><span class="do-tons">(120/500 ton)</span></div><div class="track"><div class="fill" style="width:24%;background:#E24B4A"></div></div></div>
+            <div class="do-row"><div class="do-meta"><span class="do-id">D/O-BS-23-002</span><span class="do-tons">(248/400 ton)</span></div><div class="track"><div class="fill" style="width:62%;background:#EF9F27"></div></div></div>
+            <div class="do-row"><div class="do-meta"><span class="do-id">D/O-BS-23-003</span><span class="do-tons">(135/300 ton)</span></div><div class="track"><div class="fill" style="width:45%;background:#EF9F27"></div></div></div>
+          </div>
+          <div class="factory-block">
+            <p class="factory-name"><span class="bd-dot" style="background:#1D9E75"></span>AKS</p>
+            <div class="do-row"><div class="do-meta"><span class="do-id">D/O-AK-23-001</span><span class="do-tons">(80/400 ton)</span></div><div class="track"><div class="fill" style="width:20%;background:#E24B4A"></div></div></div>
+            <div class="do-row"><div class="do-meta"><span class="do-id">D/O-AK-23-002</span><span class="do-tons">(210/350 ton)</span></div><div class="track"><div class="fill" style="width:60%;background:#EF9F27"></div></div></div>
+          </div>
+          <div class="factory-block">
+            <p class="factory-name"><span class="bd-dot" style="background:#D85A30"></span>KSRM</p>
+            <div class="do-row"><div class="do-meta"><span class="do-id">D/O-KS-23-001</span><span class="do-tons">(51/300 ton)</span></div><div class="track"><div class="fill" style="width:17%;background:#E24B4A"></div></div></div>
+            <div class="do-row"><div class="do-meta"><span class="do-id">D/O-KS-23-002</span><span class="do-tons">(125/250 ton)</span></div><div class="track"><div class="fill" style="width:50%;background:#EF9F27"></div></div></div>
+          </div>
+          <div class="overall-card">
+            <div class="overall-row">
+              <div>
+                <p class="overall-label">Overall fulfillment</p>
+                <p class="overall-mt">1,850 / 3,600 MT</p>
+              </div>
+              <span class="overall-pct">51%</span>
+            </div>
+            <div class="overall-track"><div class="fill" style="width:51%;background:linear-gradient(90deg,#F59E0B,#D97706)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-right">
+
+        <div class="panel">
+          <p class="panel-title"><i class="ti ti-building-warehouse"></i>Yard stock</p>
+          <div class="stock-list">
+            <div class="stock-row">
+              <div class="stock-left">
+                <span class="stock-dot" style="background:#378ADD"></span>
+                <span class="stock-name">National Cotton</span>
+              </div>
+              <div class="stock-value">
+                <span class="num">4,745</span>
+                <span class="unit">ton</span>
+              </div>
+            </div>
+
+            <div class="stock-row">
+              <div class="stock-left">
+                <span class="stock-dot" style="background:#1D9E75"></span>
+                <span class="stock-name">Sheema Steel</span>
+              </div>
+              <div class="stock-value">
+                <span class="num">3,210</span>
+                <span class="unit">ton</span>
+              </div>
+            </div>
+
+            <div class="ng-group">
+              <div class="ng-group-label">
+                <span class="stock-dot" style="background:#D85A30"></span>
+                <span>Navy Gate</span>
+              </div>
+
+              <div class="ng-sub-row">
+                <span class="product-name">FTP</span>
+                <span><span class="num">14.8</span><span class="unit">ton</span></span>
+              </div>
+
+              <div class="ng-divider"></div>
+
+              <div class="ng-sub-row">
+                <span class="product-name">APC dust</span>
+                <span><span class="num">7.4</span><span class="unit">ton</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <p class="panel-title"><i class="ti ti-users"></i>Supplier stock owed</p>
+          <div class="right-stat-row">
+            <div class="right-stat">
+              <p class="right-stat-label">Total D/Os</p>
+              <p class="right-stat-val">18</p>
+            </div>
+            <div class="right-stat">
+              <p class="right-stat-label">Pending</p>
+              <p class="right-stat-val amber">1,750<span style="font-size:13px;font-weight:500;color:var(--text-secondary);margin-left:2px">MT</span></p>
+            </div>
+          </div>
+          <div class="scroll-list">
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier A</p><p class="sup-detail">3 D/Os · BSRM, AKS</p></div><span class="pill pill-red">580 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier B</p><p class="sup-detail">2 D/Os · KSRM</p></div><span class="pill pill-amber">400 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier C</p><p class="sup-detail">4 D/Os · BSRM, KSRM</p></div><span class="pill pill-amber">320 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier D</p><p class="sup-detail">2 D/Os · AKS</p></div><span class="pill pill-amber">210 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier E</p><p class="sup-detail">3 D/Os · BSRM</p></div><span class="pill pill-amber">190 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier F</p><p class="sup-detail">1 D/O · AKS</p></div><span class="pill pill-amber">150 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier G</p><p class="sup-detail">2 D/Os · KSRM</p></div><span class="pill pill-amber">120 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier H</p><p class="sup-detail">1 D/O · BSRM</p></div><span class="pill pill-amber">90 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier I</p><p class="sup-detail">2 D/Os · AKS, KSRM</p></div><span class="pill pill-amber">75 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier J</p><p class="sup-detail">1 D/O · BSRM</p></div><span class="pill pill-zero">0 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier K</p><p class="sup-detail">1 D/O · AKS</p></div><span class="pill pill-zero">0 MT</span></div>
+            <div class="sup-row"><div class="sup-info"><p class="sup-name">Supplier L</p><p class="sup-detail">2 D/Os · KSRM</p></div><span class="pill pill-zero">0 MT</span></div>
+          </div>
+          <p class="scroll-hint"><i class="ti ti-chevrons-down" style="font-size:12px;vertical-align:-1px;margin-right:3px"></i>Scroll to see all</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- SUPPLIER MANAGEMENT -->
+  <div class="page" id="page-supplier">
+
+    <select class="mobile-tab-select" onchange="switchSupTab(parseInt(this.value))">
+      <option value="0">Suppliers</option>
+      <option value="1">D/O management</option>
+      <option value="2">Stock ledger</option>
+    </select>
+
+    <div class="tab-bar" style="margin:-22px -22px 22px;padding:0 22px">
+      <div class="tab active" onclick="switchSupTab(0)">Suppliers</div>
+      <div class="tab" onclick="switchSupTab(1)">D/O management</div>
+      <div class="tab" onclick="switchSupTab(2)">Stock ledger</div>
+    </div>
+
+    <div id="supTab0">
+      <div class="stat-strip">
+        <div class="stat-card"><p class="stat-card-label">Total suppliers</p><p class="stat-card-val">18</p></div>
+        <div class="stat-card"><p class="stat-card-label">With stock owed</p><p class="stat-card-val red">12</p></div>
+        <div class="stat-card"><p class="stat-card-label">Total D/Os</p><p class="stat-card-val">18</p></div>
+        <div class="stat-card"><p class="stat-card-label">Stock owed</p><p class="stat-card-val amber small">1,750 MT</p></div>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box"><i class="ti ti-search" style="font-size:15px"></i>Search suppliers...</div>
+        </div>
+        <div class="btn btn-pink"><i class="ti ti-plus"></i>Add supplier</div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:18%">Supplier</th><th style="width:46%">D/O list</th><th style="width:14%">Stock owed</th><th style="width:22%">Actions</th></tr></thead>
+            <tbody>
+              <tr><td><p style="font-weight:600;margin:0 0 2px">Supplier A</p><p style="font-size:12px;color:var(--text-secondary);font-family:var(--mono)">SUP-001</p></td><td><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill pill-red">D/O-BS-23-001 · 24%</span><span class="pill pill-amber">D/O-AK-23-002 · 60%</span><span class="pill pill-amber">D/O-KS-23-001 · 45%</span></div></td><td><span style="font-size:16px;font-weight:700;color:var(--red-strong)">580 MT</span></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-eye"></i></div><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+              <tr><td><p style="font-weight:600;margin:0 0 2px">Supplier B</p><p style="font-size:12px;color:var(--text-secondary);font-family:var(--mono)">SUP-002</p></td><td><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill pill-red">D/O-KS-23-002 · 17%</span><span class="pill pill-amber">D/O-BS-23-003 · 50%</span></div></td><td><span style="font-size:16px;font-weight:700;color:var(--red-strong)">400 MT</span></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-eye"></i></div><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+              <tr><td><p style="font-weight:600;margin:0 0 2px">Supplier C</p><p style="font-size:12px;color:var(--text-secondary);font-family:var(--mono)">SUP-003</p></td><td><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill pill-amber">D/O-BS-23-002 · 62%</span><span class="pill pill-red">D/O-KS-23-001 · 20%</span></div></td><td><span style="font-size:16px;font-weight:700;color:var(--red-strong)">320 MT</span></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-eye"></i></div><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+              <tr><td><p style="font-weight:600;margin:0 0 2px">Supplier D</p><p style="font-size:12px;color:var(--text-secondary);font-family:var(--mono)">SUP-004</p></td><td><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill pill-amber">D/O-AK-23-002 · 60%</span></div></td><td><span style="font-size:16px;font-weight:700;color:var(--amber-strong)">210 MT</span></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-eye"></i></div><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+              <tr><td><p style="font-weight:600;margin:0 0 2px">Supplier E</p><p style="font-size:12px;color:var(--text-secondary);font-family:var(--mono)">SUP-005</p></td><td><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="pill pill-amber">D/O-BS-23-003 · 45%</span></div></td><td><span style="font-size:16px;font-weight:700;color:var(--amber-strong)">190 MT</span></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-eye"></i></div><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mobile-cards">
+        <div class="mcard"><div class="mcard-head"><div><p class="mcard-title">Supplier A</p><p class="mcard-id">SUP-001</p></div><span class="pill pill-red">580 MT</span></div><div class="mcard-row"><span class="mcard-row-label">D/Os</span><span class="mcard-row-val">3 · BSRM, AKS</span></div></div>
+        <div class="mcard"><div class="mcard-head"><div><p class="mcard-title">Supplier B</p><p class="mcard-id">SUP-002</p></div><span class="pill pill-red">400 MT</span></div><div class="mcard-row"><span class="mcard-row-label">D/Os</span><span class="mcard-row-val">2 · KSRM</span></div></div>
+        <div class="mcard"><div class="mcard-head"><div><p class="mcard-title">Supplier C</p><p class="mcard-id">SUP-003</p></div><span class="pill pill-red">320 MT</span></div><div class="mcard-row"><span class="mcard-row-label">D/Os</span><span class="mcard-row-val">4 · BSRM, KSRM</span></div></div>
+        <div class="mcard"><div class="mcard-head"><div><p class="mcard-title">Supplier D</p><p class="mcard-id">SUP-004</p></div><span class="pill pill-amber">210 MT</span></div><div class="mcard-row"><span class="mcard-row-label">D/Os</span><span class="mcard-row-val">2 · AKS</span></div></div>
+        <div class="mcard"><div class="mcard-head"><div><p class="mcard-title">Supplier E</p><p class="mcard-id">SUP-005</p></div><span class="pill pill-amber">190 MT</span></div><div class="mcard-row"><span class="mcard-row-label">D/Os</span><span class="mcard-row-val">3 · BSRM</span></div></div>
+      </div>
+    </div>
+
+    <div id="supTab1" class="hidden">
+      <div class="stat-strip">
+        <div class="stat-card"><p class="stat-card-label">Total D/Os</p><p class="stat-card-val">18</p></div>
+        <div class="stat-card"><p class="stat-card-label">Low fulfill</p><p class="stat-card-val red">7</p></div>
+        <div class="stat-card"><p class="stat-card-label">Partial</p><p class="stat-card-val amber">11</p></div>
+        <div class="stat-card"><p class="stat-card-label">Ordered</p><p class="stat-card-val small">3,600 MT</p></div>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box"><i class="ti ti-search" style="font-size:15px"></i>Search D/Os...</div>
+          <select class="filter-select"><option>All factories</option></select>
+          <select class="filter-select"><option>All suppliers</option></select>
+        </div>
+        <div class="btn btn-pink"><i class="ti ti-plus"></i>Add D/O</div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:18%">D/O ID</th><th style="width:11%">Factory</th><th style="width:14%">Supplier</th><th style="width:11%">Ordered</th><th style="width:11%">Received</th><th style="width:22%">Fulfillment</th><th style="width:13%">Actions</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--mono);font-size:13px;font-weight:600">D/O-BS-23-001</td><td>BSRM</td><td>Supplier A</td><td>500 MT</td><td>120 MT</td><td><div class="progress-wrap"><div class="track thin"><div class="fill" style="width:24%;background:#E24B4A"></div></div><span class="pct" style="color:var(--red-strong)">24%</span></div></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:13px;font-weight:600">D/O-BS-23-002</td><td>BSRM</td><td>Supplier C</td><td>500 MT</td><td>310 MT</td><td><div class="progress-wrap"><div class="track thin"><div class="fill" style="width:62%;background:#EF9F27"></div></div><span class="pct" style="color:var(--amber-strong)">62%</span></div></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:13px;font-weight:600">D/O-AK-23-001</td><td>AKS</td><td>Supplier A</td><td>400 MT</td><td>80 MT</td><td><div class="progress-wrap"><div class="track thin"><div class="fill" style="width:20%;background:#E24B4A"></div></div><span class="pct" style="color:var(--red-strong)">20%</span></div></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+              <tr><td style="font-family:var(--mono);font-size:13px;font-weight:600">D/O-KS-23-001</td><td>KSRM</td><td>Supplier B</td><td>300 MT</td><td>51 MT</td><td><div class="progress-wrap"><div class="track thin"><div class="fill" style="width:17%;background:#E24B4A"></div></div><span class="pct" style="color:var(--red-strong)">17%</span></div></td><td><div style="display:flex;gap:6px"><div class="btn-icon"><i class="ti ti-edit"></i></div><div class="btn-icon"><i class="ti ti-trash" style="color:var(--red)"></i></div></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mobile-cards">
+        <div class="mcard"><div class="mcard-head"><p class="mcard-title" style="font-family:var(--mono);font-size:13px">D/O-BS-23-001</p><span class="pct" style="color:var(--red-strong);font-size:16px">24%</span></div><div class="mcard-row"><span class="mcard-row-label">Factory</span><span class="mcard-row-val">BSRM</span></div><div class="mcard-row"><span class="mcard-row-label">Supplier</span><span class="mcard-row-val">Supplier A</span></div><div class="mcard-row"><span class="mcard-row-label">Received</span><span class="mcard-row-val">120 / 500 MT</span></div></div>
+        <div class="mcard"><div class="mcard-head"><p class="mcard-title" style="font-family:var(--mono);font-size:13px">D/O-BS-23-002</p><span class="pct" style="color:var(--amber-strong);font-size:16px">62%</span></div><div class="mcard-row"><span class="mcard-row-label">Factory</span><span class="mcard-row-val">BSRM</span></div><div class="mcard-row"><span class="mcard-row-label">Supplier</span><span class="mcard-row-val">Supplier C</span></div><div class="mcard-row"><span class="mcard-row-label">Received</span><span class="mcard-row-val">310 / 500 MT</span></div></div>
+        <div class="mcard"><div class="mcard-head"><p class="mcard-title" style="font-family:var(--mono);font-size:13px">D/O-AK-23-001</p><span class="pct" style="color:var(--red-strong);font-size:16px">20%</span></div><div class="mcard-row"><span class="mcard-row-label">Factory</span><span class="mcard-row-val">AKS</span></div><div class="mcard-row"><span class="mcard-row-label">Supplier</span><span class="mcard-row-val">Supplier A</span></div><div class="mcard-row"><span class="mcard-row-label">Received</span><span class="mcard-row-val">80 / 400 MT</span></div></div>
+      </div>
+    </div>
+
+    <div id="supTab2" class="hidden">
+      <div class="stat-strip">
+        <div class="stat-card"><p class="stat-card-label">Entries</p><p class="stat-card-val">94</p></div>
+        <div class="stat-card"><p class="stat-card-label">Trucks</p><p class="stat-card-val">312</p></div>
+        <div class="stat-card"><p class="stat-card-label">Received</p><p class="stat-card-val small">1,850 MT</p></div>
+        <div class="stat-card"><p class="stat-card-label">This month</p><p class="stat-card-val small">340 MT</p></div>
+      </div>
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box"><i class="ti ti-search" style="font-size:15px"></i>Search...</div>
+          <select class="filter-select"><option>All factories</option></select>
+          <select class="filter-select"><option>All time</option></select>
+        </div>
+        <div class="btn btn-outline"><i class="ti ti-download"></i>Export</div>
+      </div>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th style="width:14%">Date</th><th style="width:14%">Supplier</th><th style="width:12%">Factory</th><th style="width:18%">D/O ref</th><th style="width:10%">Trucks</th><th style="width:14%">Received</th><th style="width:14%">Cumulative</th></tr></thead>
+            <tbody>
+              <tr class="group-row"><td colspan="7">Wed, 12 May 2026</td></tr>
+              <tr><td>12 May 2026</td><td>Supplier A</td><td><span class="factory-dot-sm" style="background:#378ADD"></span>BSRM</td><td style="font-family:var(--mono);font-size:12px">D/O-BS-23-001</td><td><i class="ti ti-truck-delivery" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>5</td><td style="font-weight:700">31 MT</td><td style="font-size:13px;color:var(--text-secondary)">1,850 MT</td></tr>
+              <tr><td>12 May 2026</td><td>Supplier A</td><td><span class="factory-dot-sm" style="background:#1D9E75"></span>AKS</td><td style="font-family:var(--mono);font-size:12px">D/O-AK-23-001</td><td><i class="ti ti-truck-delivery" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>3</td><td style="font-weight:700">19 MT</td><td style="font-size:13px;color:var(--text-secondary)">1,807 MT</td></tr>
+              <tr class="group-row"><td colspan="7">Tue, 11 May 2026</td></tr>
+              <tr><td>11 May 2026</td><td>Supplier D</td><td><span class="factory-dot-sm" style="background:#1D9E75"></span>AKS</td><td style="font-family:var(--mono);font-size:12px">D/O-AK-23-002</td><td><i class="ti ti-truck-delivery" style="font-size:14px;vertical-align:-2px;margin-right:4px"></i>4</td><td style="font-weight:700">25 MT</td><td style="font-size:13px;color:var(--text-secondary)">1,763 MT</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="mobile-cards">
+        <div class="mcard"><div class="mcard-head"><p class="mcard-title">12 May 2026</p><span style="font-weight:700;color:var(--text-primary);font-size:15px">31 MT</span></div><div class="mcard-row"><span class="mcard-row-label">Supplier</span><span class="mcard-row-val">Supplier A</span></div><div class="mcard-row"><span class="mcard-row-label">Factory</span><span class="mcard-row-val">BSRM</span></div><div class="mcard-row"><span class="mcard-row-label">Trucks</span><span class="mcard-row-val">5</span></div></div>
+        <div class="mcard"><div class="mcard-head"><p class="mcard-title">12 May 2026</p><span style="font-weight:700;color:var(--text-primary);font-size:15px">19 MT</span></div><div class="mcard-row"><span class="mcard-row-label">Supplier</span><span class="mcard-row-val">Supplier A</span></div><div class="mcard-row"><span class="mcard-row-label">Factory</span><span class="mcard-row-val">AKS</span></div><div class="mcard-row"><span class="mcard-row-label">Trucks</span><span class="mcard-row-val">3</span></div></div>
+        <div class="mcard"><div class="mcard-head"><p class="mcard-title">11 May 2026</p><span style="font-weight:700;color:var(--text-primary);font-size:15px">25 MT</span></div><div class="mcard-row"><span class="mcard-row-label">Supplier</span><span class="mcard-row-val">Supplier D</span></div><div class="mcard-row"><span class="mcard-row-label">Factory</span><span class="mcard-row-val">AKS</span></div><div class="mcard-row"><span class="mcard-row-label">Trucks</span><span class="mcard-row-val">4</span></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- YARD MANAGEMENT -->
+  <div class="page" id="page-yard">
+
+    <div style="display:flex;justify-content:center;margin-bottom:18px">
+      <div class="yard-tabs">
+        <div class="yard-tab active" onclick="switchYard(0)">National Cotton</div>
+        <div class="yard-tab" onclick="switchYard(1)">Sheema Steel</div>
+        <div class="yard-tab" onclick="switchYard(2)">Navy Gate</div>
+      </div>
+    </div>
+
+    <div id="millScaleView">
+      <div class="hero-total" id="heroTotal">
+        <div class="hero-inner">
+          <p class="hero-label">Currently viewing</p>
+          <h2 class="hero-yard-name" id="heroYardName">National Cotton</h2>
+          <p class="hero-goods" id="heroGoods">Goods: Mill Scale</p>
+          <p class="hero-total-label">Total stock</p>
+          <p class="hero-total-val"><span id="heroTotalVal">4,745</span><span class="hero-total-unit">ton</span></p>
+        </div>
+      </div>
+
+      <div class="toolbar" style="margin-top:18px;justify-content:flex-end">
+        <div class="btn btn-outline"><i class="ti ti-download"></i>Export</div>
+      </div>
+
+      <div style="margin-top:14px">
+        <div class="ym-section-head">
+          <div>
+            <p class="ym-section-title">Truck ledger</p>
+            <p class="ym-section-sub">All trucks received in this yard</p>
+          </div>
+        </div>
+        <div class="ym-ledger-card">
+          <div class="ym-ledger-scroll">
+            <table class="ym-ledger-table">
+              <thead>
+                <tr>
+                  <th style="width:13%">Date</th>
+                  <th style="width:17%">Truck no</th>
+                  <th style="width:21%">D/O no</th>
+                  <th style="width:17%">Factory</th>
+                  <th style="width:16%" class="right">Amount (ton)</th>
+                  <th style="width:16%" class="right">Total (ton)</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTableBody"></tbody>
+            </table>
+          </div>
+          <div class="ym-pagination">
+            <span class="ym-pg-info" id="pgInfo">Showing 1 to 15 of 0 entries</span>
+            <div class="ym-pg-buttons" id="pgButtons"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="factoryView" style="margin-top:22px">
+        <div class="ym-section-head">
+          <div>
+            <p class="ym-section-title">Stock by factory</p>
+            <p class="ym-section-sub">Scroll the list to see all factories</p>
+          </div>
+        </div>
+        <div class="ym-summary-card">
+          <div class="ym-summary-scroll">
+            <table class="ym-summary-table">
+              <thead>
+                <tr>
+                  <th>Factory</th>
+                  <th class="right">Stock amount</th>
+                </tr>
+              </thead>
+              <tbody id="factoryTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="navyGateView" class="hidden">
+
+      <div class="hero-total ng" style="margin-bottom:18px">
+        <div class="hero-inner">
+          <p class="hero-label">Currently viewing</p>
+          <h2 class="hero-yard-name">Navy Gate</h2>
+          <p class="hero-goods">Goods: FTP · APC dust</p>
+          <div class="hero-totals-row">
+            <div class="item">
+              <span class="hero-item-label">Total FTP</span>
+              <span class="hero-item-val">12.4<span class="hero-item-unit">ton</span></span>
+            </div>
+            <div class="item">
+              <span class="hero-item-label">Total APC dust</span>
+              <span class="hero-item-val">9.8<span class="hero-item-unit">ton</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin-bottom:16px">
+        <button class="btn btn-pink" onclick="openBaggingModal()"><i class="ti ti-package"></i>Log bagging</button>
+      </div>
+
+      <div class="ng-section">
+        <div class="ng-prod-header"><span class="ng-prod-dot" style="background:#D85A30"></span><span class="ng-prod-name">FTP</span><span class="ng-prod-sub">· Navy Gate yard</span></div>
+        <div class="ng-cards">
+          <div class="ng-card">
+            <p class="ng-label"><i class="ti ti-truck-delivery"></i>Total FTP stock</p>
+            <p class="ng-val">12.4<span class="ng-unit">ton</span></p>
+          </div>
+          <div class="ng-card">
+            <p class="ng-label"><i class="ti ti-package"></i>Total bagged</p>
+            <p class="ng-val">241<span class="ng-unit">bags</span></p>
+            <div style="margin-top:8px">
+              <div class="ng-mill-row"><span class="ng-mill-name"><span class="ng-mill-dot" style="background:#378ADD"></span>BSRM</span><span class="ng-mill-bags">134 bags</span></div>
+              <div class="ng-mill-row"><span class="ng-mill-name"><span class="ng-mill-dot" style="background:#1D9E75"></span>AKS</span><span class="ng-mill-bags">107 bags</span></div>
+            </div>
+          </div>
+          <div class="ng-card">
+            <p class="ng-label"><i class="ti ti-calendar"></i>Received today</p>
+            <p class="ng-val">1.8<span class="ng-unit">ton</span></p>
+            <div>
+              <div class="ng-today-row"><span class="ng-today-label">Product</span><span class="ng-today-val">FTP</span></div>
+              <div class="ng-today-row"><span class="ng-today-label">Mill</span><span class="ng-today-val">BSRM</span></div>
+              <div class="ng-today-row"><span class="ng-today-label">Bags produced</span><span class="ng-today-val">38 bags</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ng-section">
+        <div class="ng-prod-header"><span class="ng-prod-dot" style="background:#378ADD"></span><span class="ng-prod-name">APC dust</span><span class="ng-prod-sub">· Navy Gate yard</span></div>
+        <div class="ng-cards">
+          <div class="ng-card">
+            <p class="ng-label"><i class="ti ti-truck-delivery"></i>Total APC dust stock</p>
+            <p class="ng-val">9.8<span class="ng-unit">ton</span></p>
+          </div>
+          <div class="ng-card">
+            <p class="ng-label"><i class="ti ti-package"></i>Total bagged</p>
+            <p class="ng-val">187<span class="ng-unit">bags</span></p>
+            <div style="margin-top:8px">
+              <div class="ng-mill-row"><span class="ng-mill-name"><span class="ng-mill-dot" style="background:#D85A30"></span>KSRM</span><span class="ng-mill-bags">110 bags</span></div>
+              <div class="ng-mill-row"><span class="ng-mill-name"><span class="ng-mill-dot" style="background:#1D9E75"></span>AKS</span><span class="ng-mill-bags">77 bags</span></div>
+            </div>
+          </div>
+          <div class="ng-card">
+            <p class="ng-label"><i class="ti ti-calendar"></i>Received today</p>
+            <p class="ng-val">2.2<span class="ng-unit">ton</span></p>
+            <div>
+              <div class="ng-today-row"><span class="ng-today-label">Product</span><span class="ng-today-val">APC dust</span></div>
+              <div class="ng-today-row"><span class="ng-today-label">Mill</span><span class="ng-today-val">KSRM</span></div>
+              <div class="ng-today-row"><span class="ng-today-label">Bags produced</span><span class="ng-today-val">44 bags</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:22px">
+        <div class="ym-section-head">
+          <div>
+            <p class="ym-section-title">Truck ledger</p>
+            <p class="ym-section-sub">All trucks received in this yard</p>
+          </div>
+        </div>
+        <div class="ym-ledger-card">
+          <div class="ym-ledger-scroll">
+            <table class="ym-ledger-table">
+              <thead>
+                <tr>
+                  <th style="width:10%">Date</th>
+                  <th style="width:12%">Truck no</th>
+                  <th style="width:14%">D/O no</th>
+                  <th style="width:12%">Factory</th>
+                  <th style="width:10%">Dust type</th>
+                  <th style="width:12%" class="right">Amount (ton)</th>
+                  <th style="width:15%;text-align:center">Total FTP (ton)</th>
+                  <th style="width:15%;text-align:center">Total APC (ton)</th>
+                </tr>
+              </thead>
+              <tbody id="ngLedgerTableBody"></tbody>
+            </table>
+          </div>
+          <div class="ym-pagination">
+            <span class="ym-pg-info" id="ngPgInfo">Showing 1 to 15 of 0 entries</span>
+            <div class="ym-pg-buttons" id="ngPgButtons"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-truck"><div class="placeholder"><i class="ti ti-truck-delivery"></i>Truck delivery — coming soon</div></div>
+  <div class="page" id="page-reports"><div class="placeholder"><i class="ti ti-chart-bar"></i>Reports &amp; analytics — coming soon</div></div>
+  <div class="page" id="page-shipment"><div class="placeholder"><i class="ti ti-arrow-forward"></i>Add shipment — coming soon</div></div>
+  <div class="page" id="page-users"><div class="placeholder"><i class="ti ti-user"></i>User management — coming soon</div></div>
+  <div class="page" id="page-settings"><div class="placeholder"><i class="ti ti-settings"></i>Website settings — coming soon</div></div>
+</div>
+
+<!-- BAGGING MODAL -->
+<div class="modal-overlay" id="baggingModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ti ti-package" style="font-size:18px;vertical-align:-3px;margin-right:6px"></i>Log bagging</span>
+      <button class="modal-close" onclick="closeBaggingModal()" aria-label="Close"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-input" id="bagging-date">
+      </div>
+      <div id="baggingEntries"></div>
+      <a class="add-entry-link" onclick="addBaggingEntry()"><i class="ti ti-plus" style="font-size:14px"></i>Add another entry</a>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeBaggingModal()">Cancel</button>
+      <button class="btn btn-pink" onclick="saveBagging()"><i class="ti ti-check"></i>Save bagging</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const pageTitles = { dashboard:'Dashboard', truck:'Truck delivery', yard:'Yard management', supplier:'Supplier management', reports:'Reports & analytics', shipment:'Add shipment', users:'User management', settings:'Website settings' };
+
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+}
+
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[id] || id;
+  el.classList.add('active');
+  closeSidebar();
+  if (id === 'yard') setTimeout(() => renderYard(currentYard), 0);
+}
+
+function switchSupTab(idx) {
+  [0,1,2].forEach(i => document.getElementById('supTab'+i).classList.toggle('hidden', i !== idx));
+  document.querySelectorAll('#page-supplier .tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+  const sel = document.querySelector('.mobile-tab-select');
+  if (sel) sel.value = idx;
+}
+
+const yards = [
+  {
+    name: 'National Cotton', class: 'nc', goods: 'Mill Scale', total: '4,745', isNavyGate: false,
+    factories: [
+      { name: 'BSRM',          color: '#378ADD', stock: '2,850' },
+      { name: 'AKS',           color: '#1D9E75', stock: '1,895' },
+      { name: 'KSRM',          color: '#D85A30', stock: '1,420' },
+      { name: 'GPH Ispat',     color: '#8B5CF6', stock: '985' },
+      { name: 'Bashundhara',   color: '#EC4899', stock: '740' },
+      { name: 'Anwar Ispat',   color: '#F59E0B', stock: '620' },
+      { name: 'RSRM',          color: '#10B981', stock: '480' },
+      { name: 'Modern Steel',  color: '#3B82F6', stock: '395' },
+      { name: 'SSRM',          color: '#EF4444', stock: '310' },
+      { name: 'Rahim Steel',   color: '#6366F1', stock: '245' }
+    ],
+    dates: [
+      { date: '27 Apr 2026', trucks: 3, total: '120.40' },
+      { date: '26 Apr 2026', trucks: 2, total: '78.50' },
+      { date: '25 Apr 2026', trucks: 4, total: '158.20' },
+      { date: '24 Apr 2026', trucks: 2, total: '79.80' },
+      { date: '22 Apr 2026', trucks: 3, total: '125.60' }
+    ],
+    ledger: [
+      { date: '27.04.26', truck: 'DHK-1234', doNo: 'D/O-BS-23-001', factory: 'BSRM', amount: '40.00' },
+      { date: '27.04.26', truck: 'DHK-5678', doNo: 'D/O-AK-23-001', factory: 'AKS', amount: '38.20' },
+      { date: '27.04.26', truck: 'CTG-2345', doNo: 'D/O-KS-23-002', factory: 'KSRM', amount: '42.20' },
+      { date: '26.04.26', truck: 'CTG-9012', doNo: 'D/O-AK-23-001', factory: 'AKS', amount: '37.80' },
+      { date: '26.04.26', truck: 'DHK-3456', doNo: 'D/O-BS-23-002', factory: 'BSRM', amount: '40.70' },
+      { date: '25.04.26', truck: 'CTG-5678', doNo: 'D/O-BS-23-002', factory: 'BSRM', amount: '38.50' },
+      { date: '25.04.26', truck: 'DHK-7890', doNo: 'D/O-GP-23-001', factory: 'GPH Ispat', amount: '39.20' },
+      { date: '25.04.26', truck: 'CTG-4567', doNo: 'D/O-AK-23-002', factory: 'AKS', amount: '41.00' },
+      { date: '25.04.26', truck: 'DHK-2345', doNo: 'D/O-KS-23-001', factory: 'KSRM', amount: '39.50' },
+      { date: '24.04.26', truck: 'CTG-6789', doNo: 'D/O-AK-23-002', factory: 'AKS', amount: '42.00' },
+      { date: '24.04.26', truck: 'DHK-0123', doNo: 'D/O-BS-23-001', factory: 'BSRM', amount: '37.80' },
+      { date: '22.04.26', truck: 'DHK-9012', doNo: 'D/O-BS-23-001', factory: 'BSRM', amount: '41.20' },
+      { date: '22.04.26', truck: 'CTG-1234', doNo: 'D/O-GP-23-002', factory: 'GPH Ispat', amount: '43.60' },
+      { date: '22.04.26', truck: 'DHK-5678', doNo: 'D/O-BD-23-001', factory: 'Bashundhara', amount: '40.80' },
+      { date: '21.04.26', truck: 'CTG-3456', doNo: 'D/O-BS-23-003', factory: 'BSRM', amount: '39.80' }
+    ]
+  },
+  {
+    name: 'Sheema Steel', class: 'ss', goods: 'Mill Scale', total: '3,210', isNavyGate: false,
+    factories: [
+      { name: 'BSRM', color: '#378ADD', stock: '1,900' },
+      { name: 'KSRM', color: '#D85A30', stock: '1,310' }
+    ],
+    dates: [
+      { date: '26 Apr 2026', trucks: 2, total: '88.00' },
+      { date: '25 Apr 2026', trucks: 1, total: '36.50' },
+      { date: '23 Apr 2026', trucks: 3, total: '118.40' }
+    ],
+    ledger: [
+      { date: '26.04.26', truck: 'DHK-4567', doNo: 'D/O-BS-23-003', factory: 'BSRM', amount: '44.00' },
+      { date: '26.04.26', truck: 'CTG-8901', doNo: 'D/O-BS-23-002', factory: 'BSRM', amount: '44.00' },
+      { date: '25.04.26', truck: 'CTG-6789', doNo: 'D/O-KS-23-001', factory: 'KSRM', amount: '36.50' },
+      { date: '23.04.26', truck: 'DHK-2345', doNo: 'D/O-BS-23-003', factory: 'BSRM', amount: '41.50' },
+      { date: '23.04.26', truck: 'CTG-0123', doNo: 'D/O-BS-23-002', factory: 'BSRM', amount: '39.00' },
+      { date: '23.04.26', truck: 'DHK-6789', doNo: 'D/O-KS-23-002', factory: 'KSRM', amount: '37.90' },
+      { date: '21.04.26', truck: 'DHK-0123', doNo: 'D/O-KS-23-002', factory: 'KSRM', amount: '38.00' },
+      { date: '21.04.26', truck: 'CTG-4567', doNo: 'D/O-BS-23-003', factory: 'BSRM', amount: '38.00' }
+    ]
+  },
+  { name: 'Navy Gate', total: '22.2', isNavyGate: true }
+];
+
+let currentYard = 0;
+let currentPage = 1;
+const pageSize = 15;
+
+function renderYard(idx) {
+  const y = yards[idx];
+  const msv = document.getElementById('millScaleView');
+  const ngv = document.getElementById('navyGateView');
+  if (y.isNavyGate) {
+    msv.classList.add('hidden');
+    ngv.classList.remove('hidden');
+    ngRenderLedger();
+    return;
+  }
+  msv.classList.remove('hidden');
+  ngv.classList.add('hidden');
+
+  const hero = document.getElementById('heroTotal');
+  hero.classList.remove('nc','ss','ng');
+  hero.classList.add(y.class);
+  document.getElementById('heroYardName').textContent = y.name;
+  document.getElementById('heroGoods').textContent = 'Goods: ' + y.goods;
+  document.getElementById('heroTotalVal').textContent = y.total;
+
+  document.getElementById('factoryTableBody').innerHTML = y.factories.map(f => `
+    <tr>
+      <td>
+        <div class="ym-factory-cell">
+          <span class="ym-factory-dot" style="background:${f.color}"></span>
+          <span>${f.name}</span>
+        </div>
+      </td>
+      <td class="ym-stock-cell">${f.stock}<span class="ym-stock-unit">ton</span></td>
+    </tr>
+  `).join('');
+
+  renderLedger();
+}
+
+function renderLedger() {
+  const y = yards[currentYard];
+  if (y.isNavyGate) return;
+
+  const parseDate = s => {
+    const [d,m,yr] = s.split('.').map(n => parseInt(n,10));
+    return new Date(2000 + yr, m - 1, d).getTime();
+  };
+  const sorted = [...y.ledger].sort((a,b) => parseDate(b.date) - parseDate(a.date));
+
+  const total = sorted.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const start = (currentPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, total);
+  const slice = sorted.slice(start, end);
+
+  const groups = {};
+  slice.forEach(r => {
+    if (!groups[r.date]) groups[r.date] = { rows: [], total: 0 };
+    groups[r.date].rows.push(r);
+    groups[r.date].total += parseFloat(r.amount);
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([date, g]) => {
+    g.rows.forEach((r, i) => {
+      html += '<tr>';
+      if (i === 0) {
+        html += `<td rowspan="${g.rows.length}" style="vertical-align:middle;text-align:center;font-weight:600;background:var(--bg-secondary)">${date}</td>`;
+      }
+      html += `<td class="ym-mono">${r.truck}</td>`;
+      html += `<td class="ym-mono">${r.doNo}</td>`;
+      html += `<td>${r.factory}</td>`;
+      html += `<td class="right">${r.amount}</td>`;
+      if (i === 0) {
+        html += `<td rowspan="${g.rows.length}" style="vertical-align:middle;text-align:center;font-weight:700;background:var(--bg-secondary)">${g.total.toFixed(2)}</td>`;
+      }
+      html += '</tr>';
+    });
+  });
+
+  if (!html) html = `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:24px">No entries</td></tr>`;
+
+  document.getElementById('ledgerTableBody').innerHTML = html;
+
+  document.getElementById('pgInfo').textContent = total === 0
+    ? 'No entries'
+    : `Showing ${start + 1} to ${end} of ${total} entries`;
+
+  let btns = `<button class="ym-pg-btn ${currentPage === 1 ? 'disabled' : ''}" onclick="goToLedgerPage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>Previous</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    btns += `<button class="ym-pg-btn ${i === currentPage ? 'active' : ''}" onclick="goToLedgerPage(${i})">${i}</button>`;
+  }
+  btns += `<button class="ym-pg-btn ${currentPage === totalPages ? 'disabled' : ''}" onclick="goToLedgerPage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>`;
+  document.getElementById('pgButtons').innerHTML = btns;
+}
+
+function goToLedgerPage(n) {
+  const y = yards[currentYard];
+  if (y.isNavyGate) return;
+  const totalPages = Math.max(1, Math.ceil(y.ledger.length / pageSize));
+  if (n < 1 || n > totalPages) return;
+  currentPage = n;
+  renderLedger();
+}
+
+function switchYard(idx) {
+  currentYard = idx;
+  currentPage = 1;
+  ngCurrentPage = 1;
+  document.querySelectorAll('.yard-tab').forEach((t,i) => t.classList.toggle('active', i === idx));
+  renderYard(idx);
+}
+
+/* NAVY GATE LEDGER */
+const ngLedger = [
+  { date: '27.04.26', truck: 'TRK-0081', doNo: 'D/O-BS-23-005', factory: 'BSRM', product: 'FTP',      amount: '1.80' },
+  { date: '27.04.26', truck: 'TRK-0082', doNo: 'D/O-KS-23-003', factory: 'KSRM', product: 'APC dust', amount: '2.20' },
+  { date: '27.04.26', truck: 'TRK-0083', doNo: 'D/O-AK-23-004', factory: 'AKS',  product: 'FTP',      amount: '1.60' },
+  { date: '26.04.26', truck: 'TRK-0079', doNo: 'D/O-BS-23-005', factory: 'BSRM', product: 'FTP',      amount: '2.10' },
+  { date: '26.04.26', truck: 'TRK-0080', doNo: 'D/O-AK-23-004', factory: 'AKS',  product: 'APC dust', amount: '1.80' },
+  { date: '25.04.26', truck: 'TRK-0076', doNo: 'D/O-AK-23-004', factory: 'AKS',  product: 'FTP',      amount: '1.95' },
+  { date: '25.04.26', truck: 'TRK-0077', doNo: 'D/O-KS-23-003', factory: 'KSRM', product: 'APC dust', amount: '2.05' },
+  { date: '24.04.26', truck: 'TRK-0075', doNo: 'D/O-AK-23-004', factory: 'AKS',  product: 'APC dust', amount: '2.00' },
+  { date: '24.04.26', truck: 'TRK-0074', doNo: 'D/O-BS-23-005', factory: 'BSRM', product: 'FTP',      amount: '1.70' },
+  { date: '22.04.26', truck: 'TRK-0073', doNo: 'D/O-KS-23-003', factory: 'KSRM', product: 'APC dust', amount: '1.90' },
+  { date: '22.04.26', truck: 'TRK-0072', doNo: 'D/O-AK-23-004', factory: 'AKS',  product: 'FTP',      amount: '1.85' }
+];
+
+let ngCurrentPage = 1;
+
+function ngRenderLedger() {
+  const parseDate = s => { const [d,m,y] = s.split('.').map(n => parseInt(n,10)); return new Date(2000+y, m-1, d).getTime(); };
+  const sorted = [...ngLedger].sort((a,b) => parseDate(b.date) - parseDate(a.date));
+  const total = sorted.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  if (ngCurrentPage > totalPages) ngCurrentPage = totalPages;
+  const start = (ngCurrentPage - 1) * pageSize;
+  const end = Math.min(start + pageSize, total);
+  const slice = sorted.slice(start, end);
+
+  const groups = {};
+  slice.forEach(r => {
+    if (!groups[r.date]) groups[r.date] = { rows: [], ftp: 0, apc: 0 };
+    groups[r.date].rows.push(r);
+    const amt = parseFloat(r.amount);
+    if (r.product === 'FTP') groups[r.date].ftp += amt;
+    else groups[r.date].apc += amt;
+  });
+
+  let html = '';
+  Object.entries(groups).forEach(([date, g]) => {
+    g.rows.forEach((r, i) => {
+      html += '<tr>';
+      if (i === 0) html += `<td rowspan="${g.rows.length}" style="vertical-align:middle;text-align:center;font-weight:600;background:var(--bg-secondary)">${date}</td>`;
+      html += `<td class="ym-mono">${r.truck}</td>`;
+      html += `<td class="ym-mono">${r.doNo}</td>`;
+      html += `<td>${r.factory}</td>`;
+      html += `<td>${r.product}</td>`;
+      html += `<td class="right">${r.amount}</td>`;
+      if (i === 0) {
+        html += `<td rowspan="${g.rows.length}" style="vertical-align:middle;text-align:center;font-weight:700;background:var(--bg-secondary)">${g.ftp > 0 ? g.ftp.toFixed(2) : '—'}</td>`;
+        html += `<td rowspan="${g.rows.length}" style="vertical-align:middle;text-align:center;font-weight:700;background:var(--bg-secondary)">${g.apc > 0 ? g.apc.toFixed(2) : '—'}</td>`;
+      }
+      html += '</tr>';
+    });
+  });
+  if (!html) html = `<tr><td colspan="8" style="text-align:center;color:var(--text-secondary);padding:24px">No entries</td></tr>`;
+  document.getElementById('ngLedgerTableBody').innerHTML = html;
+
+  document.getElementById('ngPgInfo').textContent = total === 0 ? 'No entries' : `Showing ${start+1} to ${end} of ${total} entries`;
+
+  let btns = `<button class="ym-pg-btn ${ngCurrentPage===1?'disabled':''}" onclick="ngGoToPage(${ngCurrentPage-1})" ${ngCurrentPage===1?'disabled':''}>Previous</button>`;
+  for (let i = 1; i <= totalPages; i++) {
+    btns += `<button class="ym-pg-btn ${i===ngCurrentPage?'active':''}" onclick="ngGoToPage(${i})">${i}</button>`;
+  }
+  btns += `<button class="ym-pg-btn ${ngCurrentPage===totalPages?'disabled':''}" onclick="ngGoToPage(${ngCurrentPage+1})" ${ngCurrentPage===totalPages?'disabled':''}>Next</button>`;
+  document.getElementById('ngPgButtons').innerHTML = btns;
+}
+
+function ngGoToPage(n) {
+  const totalPages = Math.max(1, Math.ceil(ngLedger.length / pageSize));
+  if (n < 1 || n > totalPages) return;
+  ngCurrentPage = n;
+  ngRenderLedger();
+}
+
+renderYard(0);
+
+/* BAGGING MODAL */
+let baggingEntryCount = 0;
+
+function addBaggingEntry() {
+  baggingEntryCount++;
+  const wrap = document.createElement('div');
+  wrap.className = 'bagging-entry';
+  wrap.dataset.entryId = baggingEntryCount;
+  wrap.innerHTML = `
+    <div class="bagging-entry-head">
+      <span class="bagging-entry-num">Entry #${baggingEntryCount}</span>
+      <button class="bagging-remove" onclick="this.closest('.bagging-entry').remove()" aria-label="Remove"><i class="ti ti-trash"></i></button>
+    </div>
+    <div class="bagging-grid">
+      <div>
+        <label class="form-label">Product</label>
+        <select class="form-select"><option>FTP</option><option>APC dust</option></select>
+      </div>
+      <div>
+        <label class="form-label">Mill</label>
+        <select class="form-select"><option>BSRM</option><option>AKS</option><option>KSRM</option></select>
+      </div>
+      <div>
+        <label class="form-label">Bags done</label>
+        <input type="number" class="form-input" placeholder="0" min="0">
+      </div>
+    </div>
+  `;
+  document.getElementById('baggingEntries').appendChild(wrap);
+}
+
+function openBaggingModal() {
+  document.getElementById('bagging-date').valueAsDate = new Date();
+  document.getElementById('baggingEntries').innerHTML = '';
+  baggingEntryCount = 0;
+  addBaggingEntry();
+  document.getElementById('baggingModal').classList.add('open');
+}
+
+function closeBaggingModal() {
+  document.getElementById('baggingModal').classList.remove('open');
+}
+
+function saveBagging() {
+  const entries = document.querySelectorAll('.bagging-entry');
+  const count = entries.length;
+  closeBaggingModal();
+  alert(`Saved ${count} bagging ${count === 1 ? 'entry' : 'entries'}!\n\n(In the real app, this would update the FTP/APC dust cards.)`);
+}
+</script>
+</body>
+</html>
